@@ -1,7 +1,7 @@
 const Listing = require("../models/listing");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+const geocodingClient = mapToken ? mbxGeocoding({ accessToken: mapToken }) : null;
 
 
 module.exports.index = async (req, res) => {
@@ -29,21 +29,28 @@ module.exports.showlisting = async (req, res) => {
 };
 
 module.exports.createlisting = async (req, res, next) => {
-    const fullAddress = `${req.body.listing.location}, ${req.body.listing.country || ''}`.trim();
-    let response = await geocodingClient.forwardGeocode({
-      query: fullAddress,
-      limit: 1
-    }).send();
-
-    let url = req.file.path;
-    let filename = req.file.filename;
+    let url = req.file ? req.file.path : "";
+    let filename = req.file ? req.file.filename : "";
 
     const newlisting = new Listing(req.body.listing);
     newlisting.owner = req.user._id; 
-    newlisting.image = { url, filename };
+    if (url) {
+      newlisting.image = { url, filename };
+    }
 
-    if (response.body.features && response.body.features.length) {
-      newlisting.geometry = response.body.features[0].geometry;
+    if (geocodingClient) {
+      try {
+        const fullAddress = `${req.body.listing.location}, ${req.body.listing.country || ''}`.trim();
+        let response = await geocodingClient.forwardGeocode({
+          query: fullAddress,
+          limit: 1
+        }).send();
+        if (response.body.features && response.body.features.length) {
+          newlisting.geometry = response.body.features[0].geometry;
+        }
+      } catch (err) {
+        console.log("Geocoding error:", err.message);
+      }
     }
 
     await newlisting.save();
@@ -74,7 +81,7 @@ module.exports.createlisting = async (req, res, next) => {
 
       Object.assign(listing, req.body.listing);
 
-      if (req.body.listing && req.body.listing.location) {
+      if (geocodingClient && req.body.listing && req.body.listing.location) {
         try {
           const fullAddress = `${req.body.listing.location}, ${req.body.listing.country || ''}`.trim();
           let response = await geocodingClient.forwardGeocode({

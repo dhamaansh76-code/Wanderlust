@@ -29,8 +29,8 @@ module.exports.showlisting = async (req, res) => {
 };
 
 module.exports.createlisting = async (req, res, next) => {
-    let url = req.file ? req.file.path : "";
-    let filename = req.file ? req.file.filename : "";
+    let url = req.file ? (req.file.path || req.file.secure_url || req.file.url || "") : "";
+    let filename = req.file ? (req.file.filename || req.file.public_id || "") : "";
 
     const newlisting = new Listing(req.body.listing);
     newlisting.owner = req.user._id; 
@@ -96,9 +96,9 @@ module.exports.createlisting = async (req, res, next) => {
         }
       }
 
-      if (typeof req.file !== "undefined") {
-        let url = req.file.path;
-        let filename = req.file.filename;
+      if (typeof req.file !== "undefined" && req.file) {
+        let url = req.file.path || req.file.secure_url || req.file.url || "";
+        let filename = req.file.filename || req.file.public_id || "";
         listing.image = { url, filename };
       }
 

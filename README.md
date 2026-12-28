@@ -37,17 +37,6 @@ cd Wanderlust
 npm install
 ```
 
-Create a `.env` file in the project root:
-
-```env
-ATLASDB_URL=your_mongodb_connection_string
-SECRET=your_session_secret
-MAP_TOKEN=your_mapbox_token
-CLOUD_NAME=your_cloudinary_cloud_name
-CLOUD_API_KEY=your_cloudinary_api_key
-CLOUD_API_SECRET=your_cloudinary_api_secret
-```
-
 **Start the server:**
 
 Open http:https://wanderlust-lalw.onrender.com in your browser.
